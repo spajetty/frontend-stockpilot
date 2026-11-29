@@ -36,7 +36,6 @@ const labelCls = 'mb-1.5 block text-sm font-medium text-slate-700';
 
 const toNumber = (s: string) => (s.trim() === '' ? NaN : Number(s));
 
-// Barcode is 13 digits (EAN-13). The SKU isn't typed: the server creates it from the category.
 const BARCODE_LENGTH = 13;
 
 type Errors = Partial<
@@ -99,9 +98,7 @@ function ProductForm({ product, onClose, onSaved }: FormProps) {
   const isEdit = product !== undefined;
   const isOwner = user?.role === 'Owner';
   const awaitingReview = product?.status === 'Pending' || product?.status === 'Rejected';
-  // A manager can send a rejected product back to the owner even if nothing else changed
   const resubmitting = product?.status === 'Rejected' && !isOwner;
-  // The owner sets opening stock per store; a manager has one store, so one field
   const perStoreStock = !isEdit && isOwner;
   const saving = createMutation.isPending || updateMutation.isPending;
 
@@ -126,7 +123,6 @@ function ProductForm({ product, onClose, onSaved }: FormProps) {
 
   const touch = (key: string) => setTouched((t) => (t[key] ? t : { ...t, [key]: true }));
 
-  // Any edit clears the last save error, so the footer never shows a message about old input
   const on =
     <T,>(setter: (v: T) => void) =>
     (v: T) => {
@@ -142,8 +138,6 @@ function ProductForm({ product, onClose, onSaved }: FormProps) {
       return next;
     });
 
-  // Asks the server whether the name, barcode or image is already taken. Runs when a field loses focus.
-  // Saving checks again, so a failed lookup here is safe to ignore.
   const checkDuplicates = async () => {
     const q = { name: name.trim(), barcode: barcode.trim(), imageUrl: imageUrl.trim() };
     if (!q.name && !q.barcode && !q.imageUrl) {
@@ -178,13 +172,11 @@ function ProductForm({ product, onClose, onSaved }: FormProps) {
   const barcodeChanged = !isEdit || barcode.trim() !== (product.barcode ?? '');
   const qtyOf = (id: number) => storeQty[id] ?? '0';
 
-  // Recomputed on every render, so an error disappears the moment the input is fixed
   const validate = (): Errors => {
     const e: Errors = {};
     if (!name.trim()) e.name = 'Enter a product name.';
     if (!isEdit && !categoryId) e.category = "Pick a category. It sets the product's SKU.";
 
-    // An old barcode that doesn't fit the format is fine as long as it isn't changed
     const barcodeText = barcode.trim();
     if (barcodeText && barcodeChanged && !/^[0-9]+$/.test(barcodeText)) e.barcode = 'Barcode can only have numbers.';
     else if (barcodeText && barcodeChanged && barcodeText.length !== BARCODE_LENGTH)
@@ -213,7 +205,6 @@ function ProductForm({ product, onClose, onSaved }: FormProps) {
   const hasDupErrors = Object.values(dupErrors).some(Boolean);
   const hasVisibleErrors = hasDupErrors || Object.keys(validation).some((k) => touched[k] || k === 'store');
 
-  // In edit mode there's nothing to save until something actually changed
   const dirty =
     !isEdit ||
     name.trim() !== product.name ||
@@ -230,7 +221,6 @@ function ProductForm({ product, onClose, onSaved }: FormProps) {
 
   const canSubmit = !saving && !hasValidationErrors && !hasDupErrors && (dirty || resubmitting);
 
-  // Moves to the first field with an error, so a failed save is never silent on a long form
   const showFirstError = () => {
     window.setTimeout(() => {
       const el = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
@@ -416,15 +406,7 @@ function ProductForm({ product, onClose, onSaved }: FormProps) {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          {isEdit && !awaitingReview ? (
-            <div>
-              <p className={labelCls}>Stock on hand</p>
-              <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-700">
-                {product.stock}
-              </div>
-              <p className="mt-1.5 text-xs text-slate-500">Stock changes are recorded from Inventory.</p>
-            </div>
-          ) : perStoreStock ? null : (
+          {(isEdit && !awaitingReview) || perStoreStock ? null : (
             <Input
               label="Opening stock"
               type="number"
@@ -511,7 +493,6 @@ function ProductForm({ product, onClose, onSaved }: FormProps) {
       </div>
 
       <div className="sticky bottom-0 flex items-center justify-between gap-4 border-t border-slate-100 bg-white px-6 py-4">
-        {/* The footer stays on screen, so errors show here even when the field is scrolled out of view */}
         <div className="min-w-0 text-xs">
           {serverError ? (
             <p role="alert" className="text-red-600">

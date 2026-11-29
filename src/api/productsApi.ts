@@ -57,6 +57,13 @@ export interface ProductMovement {
   createdAt: string;
 }
 
+export interface ProductStoreStock {
+  storeId: number;
+  storeName: string;
+  storeCode: string;
+  quantity: number;
+}
+
 export interface ProductSaleRef {
   saleId: number;
   saleNumber: string;
@@ -71,6 +78,7 @@ export interface ProductDetail extends ProductListItem {
   rejectionReason: string | null;
   recentMovements: ProductMovement[];
   recentSales: ProductSaleRef[];
+  stockByStore: ProductStoreStock[];
 }
 
 export interface ProductFormValues {
@@ -91,14 +99,13 @@ export interface StoreStock {
   quantity: number;
 }
 
-// The SKU isn't sent: the server generates it from the category
 export interface CreateProductRequest extends ProductFormValues {
-  openingStock: number; // manager: opening stock for their own store
-  storeStocks: StoreStock[]; // owner: each selected store with its own opening stock
+  openingStock: number;
+  storeStocks: StoreStock[];
 }
 
 export interface UpdateProductRequest extends ProductFormValues {
-  pendingOpeningStock?: number; // only while the product is pending or rejected
+  pendingOpeningStock?: number;
 }
 
 export interface LookupOption {
@@ -115,10 +122,8 @@ export const productsKeys = {
   suppliers: ['suppliers'] as const,
 };
 
-// Which form field a duplicate was found in, with the message to show under it
 export type ProductFieldErrors = Partial<Record<'name' | 'barcode' | 'imageUrl', string>>;
 
-// Thrown when the server finds the product already exists (HTTP 409 with per-field messages)
 export class ProductConflictError extends Error {
   fields: ProductFieldErrors;
 
@@ -129,7 +134,6 @@ export class ProductConflictError extends Error {
   }
 }
 
-// Turns any axios failure into an Error with a message that's safe to show
 async function call<T>(run: () => Promise<{ data: T }>, fallback: string): Promise<T> {
   try {
     return (await run()).data;
@@ -164,7 +168,10 @@ export const fetchProducts = (p: ProductsQueryParams) =>
   );
 
 export const fetchProduct = (id: number) =>
-  call(() => api.get<ProductDetail>(`/products/${id}`), "Couldn't load this product.");
+  call(() => api.get<ProductDetail>(`/products/${id}`), "Couldn't load this product.").then((p) => ({
+    ...p,
+    stockByStore: p.stockByStore ?? [],
+  }));
 
 export const createProduct = (req: CreateProductRequest) =>
   call(() => api.post<ProductDetail>('/products', req), "Couldn't create the product.");
@@ -184,7 +191,6 @@ export const approveProduct = (id: number) =>
 export const rejectProduct = (id: number, reason: string) =>
   call(() => api.post<ProductDetail>(`/products/${id}/reject`, { reason }), "Couldn't reject the product.");
 
-// Checks name, barcode and image URL against the rest of the catalogue while the user types
 export const fetchProductDuplicates = (q: {
   name: string;
   barcode: string;
@@ -216,7 +222,6 @@ export const fetchSuppliers = () =>
 export const createSupplier = (name: string) =>
   call(() => api.post<LookupOption>('/suppliers', { name }), "Couldn't add the supplier.");
 
-// Downloads every product that matches the current filters
 export async function downloadProductsCsv(p: Omit<ProductsQueryParams, 'page' | 'pageSize'>): Promise<void> {
   const blob = await call(
     () => api.get<Blob>('/products/export', { params: listParams(p), responseType: 'blob' }),

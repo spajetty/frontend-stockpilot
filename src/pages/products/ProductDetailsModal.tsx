@@ -100,6 +100,22 @@ export default function ProductDetailsModal({ productId, onClose, onEdit }: Prop
             </div>
           </div>
 
+          {p.stockByStore.length > 1 && p.status !== 'Pending' && p.status !== 'Rejected' && (
+            <div>
+              <h3 className={sectionTitle}>Stock by store</h3>
+              <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                {p.stockByStore.map((s) => (
+                  <li key={s.storeId} className="flex items-center justify-between px-4 py-2.5 text-sm">
+                    <span className="text-slate-700">
+                      {s.storeName} <span className="text-xs text-slate-400">{s.storeCode}</span>
+                    </span>
+                    <span className="font-semibold text-slate-900">{s.quantity}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {p.description && <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">{p.description}</p>}
 
           <div>
