@@ -21,7 +21,7 @@ export function CartPanel({
   onDiscount, onQty, onRemove, onClear, onCharge,
 }: Props) {
   return (
-    <aside className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)]">
+    <aside className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100dvh-8rem)]">
       <div className="flex items-start justify-between border-b border-slate-100 px-5 py-4">
         <div>
           <h2 className="font-semibold text-slate-900">Current sale</h2>
