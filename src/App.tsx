@@ -13,10 +13,10 @@ import { StoreProvider } from "./stores/StoreContext";
 import PosPage from "./pages/pos/PosPage";
 import SalesPage from "./pages/sales/SalesPage";  
 import ProductsPage from "./pages/products/ProductsPage";
+import InventoryPage from "./pages/inventory/InventoryPage";
 import {
   AiInsightsPage,
   DashboardPage,
-  InventoryPage,
   PaymentsPage,
 } from "./pages/placeholders";
 
