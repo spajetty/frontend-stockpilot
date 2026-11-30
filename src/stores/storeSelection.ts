@@ -19,3 +19,5 @@ export function setStoredStoreId(id: number | null): void {
     
   }
 }
+
+export const clearStoredStoreId = () => localStorage.removeItem(KEY);
