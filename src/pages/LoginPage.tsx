@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { z } from "zod";
-import { Alert, Button, Checkbox, GoogleSignInButton, Input, Logo } from "../components";
+import { Alert, Button, GoogleSignInButton, Input, Logo } from "../components";
 import { useAuth } from "../auth/AuthContext";
 
 const GOOGLE_ENABLED = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
@@ -23,9 +23,8 @@ export default function LoginPage() {
   const { user, login, loginWithGoogle } = useAuth();
   const location = useLocation();
 
-  const [email, setEmail] = useState("owner@stockpilot.ph");
-  const [password, setPassword] = useState("demo1234");
-  const [remember, setRemember] = useState(true);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -53,7 +52,7 @@ export default function LoginPage() {
     setErrors({});
     setSubmitting(true);
     try {
-      await login(result.data.email, result.data.password, remember);
+      await login(result.data.email, result.data.password, false);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Something went wrong. Try again.");
     } finally {
@@ -65,7 +64,7 @@ export default function LoginPage() {
     setFormError(null);
     setSubmitting(true);
     try {
-      await loginWithGoogle(idToken, remember);
+      await loginWithGoogle(idToken, false);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Google sign-in failed. Please try again.");
     } finally {
@@ -129,6 +128,7 @@ export default function LoginPage() {
                 setErrors((prev) => ({ ...prev, email: undefined }));
               }}
               error={errors.email}
+              placeholder="Enter your email address"
             />
 
             <Input
@@ -142,11 +142,15 @@ export default function LoginPage() {
                 setErrors((prev) => ({ ...prev, password: undefined }));
               }}
               error={errors.password}
+              placeholder="Enter your password"
             />
 
-            <div className="flex items-center justify-between">
-              <Checkbox label="Remember me" checked={remember} onChange={setRemember} />
-              <a href="#" onClick={(e) => e.preventDefault()} className="text-[15px] font-medium text-brand hover:underline">
+            <div className="flex justify-end">
+              <a
+                href="#"
+                onClick={(e) => e.preventDefault()}
+                className="text-[15px] font-medium text-brand hover:underline italic"
+              >
                 Forgot password?
               </a>
             </div>
