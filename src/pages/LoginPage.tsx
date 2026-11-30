@@ -4,6 +4,8 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { z } from "zod";
 import { Alert, Button, GoogleSignInButton, Input, Logo } from "../components";
 import { useAuth } from "../auth/AuthContext";
+import { useNavigate } from "react-router-dom";
+import { getHomePath, toRoleKey } from "../config/navigation";
 
 const GOOGLE_ENABLED = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
 
@@ -21,6 +23,7 @@ const STATS = [
 
 export default function LoginPage() {
   const { user, login, loginWithGoogle } = useAuth();
+  const navigate = useNavigate();
   const location = useLocation();
 
   const [email, setEmail] = useState("");
@@ -52,7 +55,8 @@ export default function LoginPage() {
     setErrors({});
     setSubmitting(true);
     try {
-      await login(result.data.email, result.data.password, false);
+      const user = await login(result.data.email, result.data.password, false);
+      navigate(getHomePath(toRoleKey(user.role)), { replace: true });
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Something went wrong. Try again.");
     } finally {
@@ -64,7 +68,8 @@ export default function LoginPage() {
     setFormError(null);
     setSubmitting(true);
     try {
-      await loginWithGoogle(idToken, false);
+      const user = await loginWithGoogle(idToken, false);
+      navigate(getHomePath(toRoleKey(user.role)), { replace: true });
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Google sign-in failed. Please try again.");
     } finally {
