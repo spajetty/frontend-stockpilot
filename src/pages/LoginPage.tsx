@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { z } from "zod";
 import { Alert, Button, GoogleSignInButton, Input, Logo } from "../components";
 import { useAuth } from "../auth/AuthContext";
@@ -146,13 +146,9 @@ export default function LoginPage() {
             />
 
             <div className="flex justify-end">
-              <a
-                href="#"
-                onClick={(e) => e.preventDefault()}
-                className="text-[15px] font-medium text-brand hover:underline italic"
-              >
+              <Link to="/forgot-password" className="text-[15px] font-medium text-brand hover:underline italic">
                 Forgot password?
-              </a>
+              </Link>
             </div>
 
             <Button type="submit" size="lg" icon="ri-arrow-right-line" iconPosition="right" loading={submitting} loadingText="Signing in…">
