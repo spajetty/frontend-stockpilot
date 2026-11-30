@@ -1,14 +1,6 @@
 import { api, apiError } from "./client";
 import type { CompleteSetupPayload, LoginResponse, User } from "../auth/types";
 
-// Only used by the login page's quick-fill buttons. The real accounts live in the database (DbSeeder).
-export const DEMO_ACCOUNTS: User[] = [
-  { id: 1, email: "owner@stockpilot.ph", fullName: "Maria Santos", role: "Owner", isFirstLogin: false },
-  { id: 2, email: "manager@stockpilot.ph", fullName: "Paolo Reyes", role: "Manager", isFirstLogin: false },
-  { id: 3, email: "cashier@stockpilot.ph", fullName: "Liza Cruz", role: "Cashier", isFirstLogin: false },
-  { id: 4, email: "clerk@stockpilot.ph", fullName: "Jun Dela Cruz", role: "InventoryClerk", isFirstLogin: false },
-];
-
 export const authApi = {
   async login(email: string, password: string): Promise<LoginResponse> {
     try {
@@ -45,6 +37,31 @@ export const authApi = {
       return data;
     } catch (err) {
       throw apiError(err, "We couldn't finish setting up your account. Please try again.");
+    }
+  },
+
+    async forgotPassword(email: string): Promise<void> {
+    try {
+      await api.post("/auth/forgot-password", { email });
+    } catch (err) {
+      throw apiError(err, "We couldn't send the code. Please try again.");
+    }
+  },
+
+  async verifyResetOtp(email: string, otp: string): Promise<{ resetToken: string }> {
+    try {
+      const { data } = await api.post<{ resetToken: string }>("/auth/verify-reset-otp", { email, otp });
+      return data;
+    } catch (err) {
+      throw apiError(err, "Invalid or expired code.");
+    }
+  },
+
+  async resetPassword(resetToken: string, newPassword: string): Promise<void> {
+    try {
+      await api.post("/auth/reset-password", { resetToken, newPassword });
+    } catch (err) {
+      throw apiError(err, "We couldn't reset your password. Please try again.");
     }
   },
 };
