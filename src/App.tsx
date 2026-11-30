@@ -7,6 +7,7 @@ import RequireRole, { HomeRedirect } from "./auth/RequireRole";
 import { ALL_NAV_ITEMS } from "./config/navigation";
 import AppLayout from "./layouts/AppLayout";
 import LoginPage from "./pages/LoginPage";
+import ForgotPass from "./pages/ForgotPass";
 import SetupPage from "./pages/SetupPage";
 import StaffPage from "./pages/StaffPage";
 import { StoreProvider } from "./stores/StoreContext";
@@ -41,6 +42,7 @@ export default function App() {
         <StoreProvider>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/forgot-password" element={<ForgotPass />} />
 
             <Route element={<ProtectedRoute />}>
               <Route path="/setup" element={<SetupPage />} />
