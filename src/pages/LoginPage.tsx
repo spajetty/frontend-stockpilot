@@ -1,10 +1,9 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { z } from "zod";
 import { Alert, Button, GoogleSignInButton, Input, Logo } from "../components";
 import { useAuth } from "../auth/AuthContext";
-import { useNavigate } from "react-router-dom";
 import { getHomePath, toRoleKey } from "../config/navigation";
 
 const GOOGLE_ENABLED = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
@@ -23,8 +22,6 @@ const STATS = [
 
 export default function LoginPage() {
   const { user, login, loginWithGoogle } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,9 +29,11 @@ export default function LoginPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  // Once logged in (including right after login() sets the user), always go to the
+  // role's home page. Do NOT use location.state.from: after a cashier logs out from
+  // /sales, that path is saved and would send the next user (e.g. the owner) back there.
   if (user) {
-    const from = (location.state as { from?: string } | null)?.from ?? "/";
-    return <Navigate to={from} replace />;
+    return <Navigate to={getHomePath(toRoleKey(user.role))} replace />;
   }
 
   const handleSubmit = async (e: FormEvent) => {
@@ -55,8 +54,7 @@ export default function LoginPage() {
     setErrors({});
     setSubmitting(true);
     try {
-      const user = await login(result.data.email, result.data.password, false);
-      navigate(getHomePath(toRoleKey(user.role)), { replace: true });
+      await login(result.data.email, result.data.password, false);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Something went wrong. Try again.");
     } finally {
@@ -68,8 +66,7 @@ export default function LoginPage() {
     setFormError(null);
     setSubmitting(true);
     try {
-      const user = await loginWithGoogle(idToken, false);
-      navigate(getHomePath(toRoleKey(user.role)), { replace: true });
+      await loginWithGoogle(idToken, false);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Google sign-in failed. Please try again.");
     } finally {
