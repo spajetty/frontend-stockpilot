@@ -19,4 +19,7 @@ export const usersApi = {
       throw apiError(err, "Couldn't create the account. Please try again.");
     }
   },
+
+  setActive: async (id: number, isActive: boolean) =>
+  (await api.patch<StaffMember>(`/users/${id}/active`, { isActive })).data,
 };
