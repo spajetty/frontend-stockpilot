@@ -9,7 +9,7 @@ import AppLayout from "./layouts/AppLayout";
 import LoginPage from "./pages/LoginPage";
 import ForgotPass from "./pages/ForgotPass";
 import SetupPage from "./pages/SetupPage";
-import StaffPage from "./pages/StaffPage";
+import StaffPage from "./pages/staff/StaffPage";
 import { StoreProvider } from "./stores/StoreContext";
 import PosPage from "./pages/pos/PosPage";
 import SalesPage from "./pages/sales/SalesPage";  

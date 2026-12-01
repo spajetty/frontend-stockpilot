@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Alert, Button, GoogleSignInButton, Input, Logo } from "../components";
 import { useAuth } from "../auth/AuthContext";
 import { getHomePath, toRoleKey } from "../config/navigation";
+import { ACCOUNT_DEACTIVATED_MESSAGE } from "../auth/constants";
 
 const GOOGLE_ENABLED = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
 
@@ -28,6 +29,7 @@ export default function LoginPage() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [deactivated, setDeactivated] = useState(false);
 
   // Once logged in (including right after login() sets the user), always go to the
   // role's home page. Do NOT use location.state.from: after a cashier logs out from
@@ -36,9 +38,16 @@ export default function LoginPage() {
     return <Navigate to={getHomePath(toRoleKey(user.role))} replace />;
   }
 
+  const showLoginError = (err: unknown, fallback: string) => {
+    const message = err instanceof Error ? err.message : fallback;
+    if (message === ACCOUNT_DEACTIVATED_MESSAGE) setDeactivated(true);
+    else setFormError(message);
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    setDeactivated(false);
 
     const result = schema.safeParse({ email, password });
     if (!result.success) {
@@ -56,7 +65,7 @@ export default function LoginPage() {
     try {
       await login(result.data.email, result.data.password, false);
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Something went wrong. Try again.");
+      showLoginError(err, "Something went wrong. Try again.");
     } finally {
       setSubmitting(false);
     }
@@ -64,11 +73,12 @@ export default function LoginPage() {
 
   const handleGoogle = async (idToken: string) => {
     setFormError(null);
+    setDeactivated(false);
     setSubmitting(true);
     try {
       await loginWithGoogle(idToken, false);
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Google sign-in failed. Please try again.");
+      showLoginError(err, "Google sign-in failed. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -117,6 +127,16 @@ export default function LoginPage() {
           <h2 className="text-[32px] font-semibold tracking-tight">Sign in to your store</h2>
 
           <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
+            {deactivated && (
+              <div role="alert" className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900">
+                <i className="ri-user-forbid-line mt-0.5 text-xl" aria-hidden="true" />
+                <div>
+                  <p className="font-medium">Access disabled</p>
+                  <p className="mt-0.5 text-sm">{ACCOUNT_DEACTIVATED_MESSAGE}</p>
+                </div>
+              </div>
+            )}
+
             {formError && <Alert variant="error">{formError}</Alert>}
 
             <Input
