@@ -3,16 +3,32 @@ import type { DashboardData } from "../../api/dashboardApi";
 import { formatPeso } from "../../lib/format";
 import { DashboardCard, EmptyState, Skeleton } from "./DashboardCard";
 
-const shortDate = (d: string) =>
-  new Date(`${d}T00:00:00`).toLocaleDateString("en-PH", { month: "short", day: "numeric" });
+type Bucket = DashboardData["trendBucket"];
 
-type Props = { data?: DashboardData["trend"]; days: number };
+const parse = (d: string) => new Date(`${d}T00:00:00`);
 
-export function SalesTrendCard({ data, days }: Props) {
+const tickLabel = (d: string, bucket: Bucket) =>
+  parse(d).toLocaleDateString("en-PH", bucket === "month" ? { month: "short" } : { month: "short", day: "numeric" });
+
+const tooltipLabel = (d: string, bucket: Bucket) => {
+  if (bucket === "month") return parse(d).toLocaleDateString("en-PH", { month: "long", year: "numeric" });
+  const date = parse(d).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" });
+  return bucket === "week" ? `Week of ${date}` : date;
+};
+
+const SUBTITLE: Record<Bucket, string> = {
+  day: "Daily revenue",
+  week: "Weekly revenue",
+  month: "Monthly revenue",
+};
+
+type Props = { data?: DashboardData["trend"]; bucket?: Bucket };
+
+export function SalesTrendCard({ data, bucket = "day" }: Props) {
   const empty = data && data.every((p) => p.revenue === 0);
 
   return (
-    <DashboardCard title="Sales trend" subtitle={`Daily revenue, last ${days} days`} className="lg:col-span-2">
+    <DashboardCard title="Sales trend" subtitle={SUBTITLE[bucket]} className="lg:col-span-2">
       {!data ? (
         <Skeleton className="h-72 w-full" />
       ) : empty ? (
@@ -28,11 +44,24 @@ export function SalesTrendCard({ data, days }: Props) {
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-              <XAxis dataKey="date" tickFormatter={shortDate} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={false} minTickGap={24} />
-              <YAxis tickFormatter={(v: number) => (v >= 1000 ? `${v / 1000}k` : String(v))} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={false} width={44} />
+              <XAxis
+                dataKey="date"
+                tickFormatter={(d: string) => tickLabel(d, bucket)}
+                tick={{ fontSize: 12, fill: "#64748b" }}
+                tickLine={false}
+                axisLine={false}
+                minTickGap={24}
+              />
+              <YAxis
+                tickFormatter={(v: number) => (v >= 1000 ? `${v / 1000}k` : String(v))}
+                tick={{ fontSize: 12, fill: "#64748b" }}
+                tickLine={false}
+                axisLine={false}
+                width={44}
+              />
               <Tooltip
-                labelFormatter={(label) => shortDate(String(label))}
-                formatter={(value, name) => (name === "revenue" ? [formatPeso(Number(value)), "Revenue"] : [value, "Orders"])}
+                labelFormatter={(label) => tooltipLabel(String(label), bucket)}
+                formatter={(value) => [formatPeso(Number(value)), "Revenue"]}
               />
               <Area type="monotone" dataKey="revenue" stroke="#5b44d6" strokeWidth={2} fill="url(#trendFill)" />
             </AreaChart>

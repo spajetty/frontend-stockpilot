@@ -1,12 +1,12 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { dashboardKeys, fetchDashboard } from "../api/dashboardApi";
+import { dashboardKeys, fetchDashboard, type DashboardRange } from "../api/dashboardApi";
 import { useStores } from "../stores/StoreContext";
 
-export function useDashboard(days: number) {
+export function useDashboard(range: DashboardRange) {
   const { activeStore } = useStores();
   return useQuery({
-    queryKey: dashboardKeys.detail(activeStore?.id ?? "all", days),
-    queryFn: () => fetchDashboard(days),
+    queryKey: dashboardKeys.detail(activeStore?.id ?? "all", range),
+    queryFn: () => fetchDashboard(range),
     placeholderData: keepPreviousData,
   });
 }

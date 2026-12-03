@@ -21,9 +21,9 @@ function Change({ pct }: { pct: number | null }) {
   );
 }
 
-type Props = { data?: DashboardData["summary"]; days: number };
+type Props = { data?: DashboardData["summary"]; periodLabel: string };
 
-export function SummaryCards({ data, days }: Props) {
+export function SummaryCards({ data, periodLabel }: Props) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {CARDS.map((card) => {
@@ -42,7 +42,7 @@ export function SummaryCards({ data, days }: Props) {
                   {card.money ? formatPeso(metric.value) : metric.value.toLocaleString()}
                 </p>
                 <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
-                  <Change pct={metric.changePct} /> vs previous {days} days
+                  <Change pct={metric.changePct} /> vs previous {periodLabel}
                 </p>
               </>
             ) : (
