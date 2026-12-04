@@ -42,7 +42,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: 'Products', path: '/products', icon: 'ri-price-tag-3-line', tag: '', roles: [O, M, I] },
       { label: 'Inventory', path: '/inventory', icon: 'ri-inbox-archive-line', alertBadge: false, roles: [O, M, I] },
       { label: 'Point of Sale', path: '/pos', icon: 'ri-store-2-line', tag: '', roles: [M, C] },
-      { label: 'Sales & Reports', path: '/sales', icon: 'ri-bar-chart-box-line', tag: '', roles: [O, M, C], roleLabels: { manager: 'Sales', cashier: 'Sales' } },    ],
+      { label: 'Sales', path: '/sales', icon: 'ri-bar-chart-box-line', tag: '', roles: [O, M, C], roleLabels: { manager: 'Sales', cashier: 'Sales' } },    ],
   },
   {
     title: 'Intelligence',

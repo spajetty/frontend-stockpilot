@@ -67,7 +67,6 @@ const th = 'px-4 py-3 font-semibold uppercase tracking-wide text-slate-500';
 
 export default function SalesPage() {
   const { user } = useAuth();
-  const canSeeReports = user?.role === 'Owner';
   const [page, setPage] = useState(1);
   const [sortBy, setSortBy] = useState<SortBy>('date');
   const [sortDir, setSortDir] = useState<SortDir>('desc'); 
@@ -76,7 +75,6 @@ export default function SalesPage() {
   const [searchInput, setSearchInput] = useState('');
   const search = useDebouncedValue(searchInput.trim(), 300);
   const [viewId, setViewId] = useState<number | null>(null);
-  const [tab, setTab] = useState<'transactions' | 'reports'>('transactions');
 
   const { data, isLoading, isError, isFetching, refetch } = useSales({ page, sortBy, sortDir, payment, status, search });
   
@@ -103,35 +101,12 @@ export default function SalesPage() {
         <span className="text-slate-900">Sales</span>
       </p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
-        {canSeeReports ? 'Sales & Reports' : 'Sales'}
+        Sales
       </h1>
       <p className="mt-1 text-slate-500">
-        {isCashier ? 'Your own sales history.' : 'Sales history for this store.'}
+        {isCashier ? 'Your own sales history.' : 'Monitor the sales history for your store/s.'}
       </p>
 
-      {canSeeReports && (
-        <div className="mt-6 inline-flex rounded-xl bg-slate-100 p-1">
-          {(['transactions', 'reports'] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTab(t)}
-              className={cx(
-                'cursor-pointer rounded-lg px-4 py-1.5 text-sm font-semibold capitalize',
-                tab === t ? 'bg-white text-brand shadow-sm' : 'text-slate-500 hover:text-slate-700',
-              )}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {canSeeReports && tab === 'reports' ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center text-slate-500">
-          Reports coming soon
-        </div>
-      ) : (
         <>
           {/* Filters */}
           <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 lg:flex-row lg:items-end">
@@ -288,7 +263,6 @@ export default function SalesPage() {
             </div>
           </div>
         </>
-      )}
 
       <SaleDetailsModal saleId={viewId} onClose={() => setViewId(null)} />
     </div>
