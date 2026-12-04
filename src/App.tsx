@@ -11,13 +11,13 @@ import ForgotPass from "./pages/ForgotPass";
 import SetupPage from "./pages/SetupPage";
 import StaffPage from "./pages/staff/StaffPage";
 import { StoreProvider } from "./stores/StoreContext";
+import DashboardPage from "./pages/dashboard/DashboardPage";
 import PosPage from "./pages/pos/PosPage";
 import SalesPage from "./pages/sales/SalesPage";  
 import ProductsPage from "./pages/products/ProductsPage";
 import InventoryPage from "./pages/inventory/InventoryPage";
 import {
   AiInsightsPage,
-  DashboardPage,
   PaymentsPage,
 } from "./pages/placeholders";
 
