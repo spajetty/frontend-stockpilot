@@ -35,22 +35,15 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
         <i className="ri-menu-line text-xl" />
       </button>
 
-      {/* Breadcrumb + store */}
-      <div className="min-w-0 leading-tight">
-        <p className="truncate text-xs text-slate-500">StockPilot / {pageLabel}</p>
-        <StoreSwitcher />
+      {/* Breadcrumb */}
+      <div className="min-w-0">
+        <p className="truncate text-base text-slate-500">
+          StockPilot / <span className="font-semibold text-slate-900">{pageLabel}</span>
+        </p>
       </div>
 
       <div className="ml-auto flex items-center gap-3">
-        {/* Search (UI only for now) */}
-        <label className="hidden h-11 w-72 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-slate-500 focus-within:border-[#5b44d6] md:flex xl:w-[420px]">
-          <i className="ri-search-line" />
-          <input
-            type="search"
-            placeholder="Search products or SKU..."
-            className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
-          />
-        </label>
+        <StoreSwitcher />
 
         {role && CAN_START_SALE.includes(role) && (
           <button

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStores } from '../stores/StoreContext';
 
-const labelStyle = 'truncate text-base font-semibold text-slate-900';
+const labelStyle = 'max-w-[180px] truncate whitespace-nowrap text-sm font-semibold text-slate-900';
 
 interface OptionProps {
   label: string;
@@ -30,8 +30,8 @@ function StoreOption({ label, hint, selected, onSelect }: OptionProps) {
   );
 }
 
-// Sits in the Topbar where the hardcoded store name used to be.
-// Staff see their store as plain text; an owner with several stores gets a dropdown.
+// Sits in the Topbar (right side, before the New sale button and user chip).
+// Staff see their store as a read-only chip; an owner with several stores gets a dropdown.
 export function StoreSwitcher() {
   const { stores, activeStore, canSwitch, loading, error, selectStore, reload } = useStores();
   const [open, setOpen] = useState(false);
@@ -56,7 +56,7 @@ export function StoreSwitcher() {
   }, [open]);
 
   if (loading) {
-    return <div className="h-5 w-36 animate-pulse rounded bg-slate-200" aria-busy="true" />;
+    return <div className="h-10 w-36 animate-pulse rounded-xl bg-slate-200" aria-busy="true" />;
   }
 
   if (error) {
@@ -64,7 +64,7 @@ export function StoreSwitcher() {
       <button
         type="button"
         onClick={reload}
-        className="flex items-center gap-1.5 text-sm font-medium text-red-600 hover:underline"
+        className="flex h-10 items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 text-sm font-medium text-red-600 hover:bg-red-100"
       >
         <i className="ri-error-warning-line" aria-hidden="true" />
         Store unavailable, retry
@@ -73,7 +73,12 @@ export function StoreSwitcher() {
   }
 
   if (!canSwitch) {
-    return <p className={labelStyle}>{activeStore?.name ?? 'No store assigned'}</p>;
+    return (
+      <div className="flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5">
+        <i className="ri-store-2-line text-base text-slate-500" aria-hidden="true" />
+        <p className={labelStyle}>{activeStore?.name ?? 'No store assigned'}</p>
+      </div>
+    );
   }
 
   return (
@@ -83,11 +88,12 @@ export function StoreSwitcher() {
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="-ml-1.5 flex max-w-full items-center gap-1 rounded-lg px-1.5 py-0.5 hover:bg-slate-100"
+        className="flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 hover:bg-slate-50"
       >
+        <i className="ri-store-2-line text-base text-slate-500" aria-hidden="true" />
         <span className={labelStyle}>{activeStore?.name ?? 'All stores'}</span>
         <i
-          className={`ri-arrow-down-s-line text-lg text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`ri-arrow-down-s-line text-base text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>
@@ -95,7 +101,7 @@ export function StoreSwitcher() {
       {open && (
         <ul
           role="listbox"
-          className="absolute left-0 top-full z-50 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg"
+          className="absolute right-0 top-full z-50 mt-2 w-max min-w-[16rem] max-w-[20rem] rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg"
         >
           <StoreOption
             label="All stores"
