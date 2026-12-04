@@ -63,19 +63,6 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
           </button>
         )}
 
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100"
-        >
-          <i className="ri-notification-3-line text-xl" />
-          {NOTIFICATION_COUNT > 0 && (
-            <span className="absolute right-0.5 top-0.5 flex size-4 items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-white">
-              {NOTIFICATION_COUNT}
-            </span>
-          )}
-        </button>
-
         {/* User chip */}
         <div className="relative" ref={menuRef}>
           <button

@@ -38,23 +38,23 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: 'Operations',
     items: [
-      { label: 'Dashboard', path: '/dashboard', icon: 'ri-dashboard-line', tag: '01', roles: [O, M] },
-      { label: 'Products', path: '/products', icon: 'ri-price-tag-3-line', tag: '02', roles: [O, M, I] },
-      { label: 'Inventory', path: '/inventory', icon: 'ri-inbox-archive-line', alertBadge: true, roles: [O, M, I] },
-      { label: 'Point of Sale', path: '/pos', icon: 'ri-store-2-line', tag: '04', roles: [M, C] },
-      { label: 'Sales & Reports', path: '/sales', icon: 'ri-bar-chart-box-line', tag: '05', roles: [O, M, C], roleLabels: { manager: 'Sales', cashier: 'Sales' } },    ],
+      { label: 'Dashboard', path: '/dashboard', icon: 'ri-dashboard-line', tag: '', roles: [O, M] },
+      { label: 'Products', path: '/products', icon: 'ri-price-tag-3-line', tag: '', roles: [O, M, I] },
+      { label: 'Inventory', path: '/inventory', icon: 'ri-inbox-archive-line', alertBadge: false, roles: [O, M, I] },
+      { label: 'Point of Sale', path: '/pos', icon: 'ri-store-2-line', tag: '', roles: [M, C] },
+      { label: 'Sales & Reports', path: '/sales', icon: 'ri-bar-chart-box-line', tag: '', roles: [O, M, C], roleLabels: { manager: 'Sales', cashier: 'Sales' } },    ],
   },
   {
     title: 'Intelligence',
     items: [
-      { label: 'AI Insights', path: '/ai-insights', icon: 'ri-sparkling-line', tag: 'AI', roles: [O, M, I] },
+      { label: 'AI Insights', path: '/ai-insights', icon: 'ri-sparkling-line', tag: '', roles: [O, M, I] },
     ],
   },
   {
     title: 'Administration',
     items: [
-      { label: 'Staff & Roles', path: '/staff', icon: 'ri-team-line', tag: '06', roles: [O] },
-      { label: 'Payments', path: '/payments', icon: 'ri-bank-card-line', tag: '07', roles: [O, M] },
+      { label: 'Staff & Roles', path: '/staff', icon: 'ri-team-line', tag: '', roles: [O] },
+      { label: 'Payments', path: '/payments', icon: 'ri-bank-card-line', tag: '', roles: [O, M] },
     ],
   },
 ];
